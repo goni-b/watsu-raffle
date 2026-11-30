@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>גלגל ההגרלה של סימני דרך</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#EAF3F3; --bg2:#DCEBEB; --surface:#FFFFFF; --surface2:#F3F8F8;
+  --ink:#0E2B3A; --ink2:#3F6070; --ink3:#7C97A3; --line:#C9DCDE;
+  --accent:#0F8B8D; --accent2:#2C6E91; --accent-ink:#FFFFFF;
+  --gold:#D9962E; --gold-soft:#F6E7C9;
+  --ok:#1E8E5A; --ok-soft:#DCF2E6; --warn:#B9771D; --warn-soft:#FBEFD8; --bad:#B23A3A; --bad-soft:#F7DEDE;
+  --w1:#0F8B8D; --w2:#2C6E91; --w3:#39A5A7; --w4:#3E7FA8; --w5:#1C9E9F; --w6:#275E82;
+  --shadow:0 18px 50px rgba(14,43,58,.14);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07202C; --bg2:#0A2836; --surface:#0E2F3E; --surface2:#123948;
+    --ink:#E6F1F1; --ink2:#A9C6CC; --ink3:#6F909B; --line:#1F4556;
+    --accent:#3FC1C3; --accent2:#5DA6CF; --accent-ink:#05202A;
+    --gold:#F0B65A; --gold-soft:#3B2E14;
+    --ok:#5BD39A; --ok-soft:#133A2B; --warn:#F0B65A; --warn-soft:#3B2E14; --bad:#F08A8A; --bad-soft:#3F1D1D;
+    --w1:#148F91; --w2:#2A6B8F; --w3:#2FA3A5; --w4:#3B7FA9; --w5:#1C9A9C; --w6:#245A7E;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07202C; --bg2:#0A2836; --surface:#0E2F3E; --surface2:#123948;
+  --ink:#E6F1F1; --ink2:#A9C6CC; --ink3:#6F909B; --line:#1F4556;
+  --accent:#3FC1C3; --accent2:#5DA6CF; --accent-ink:#05202A;
+  --gold:#F0B65A; --gold-soft:#3B2E14;
+  --ok:#5BD39A; --ok-soft:#133A2B; --warn:#F0B65A; --warn-soft:#3B2E14; --bad:#F08A8A; --bad-soft:#3F1D1D;
+  --w1:#148F91; --w2:#2A6B8F; --w3:#2FA3A5; --w4:#3B7FA9; --w5:#1C9A9C; --w6:#245A7E;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{direction:rtl}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.55;
+  background-image:radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+                   radial-gradient(900px 500px at 0% 110%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%);}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,"Times New Roman",serif;margin:0;text-wrap:balance;line-height:1.15}
+a{color:var(--accent2)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:500;margin-bottom:6px}
+.top h1{font-size:clamp(30px,4.2vw,46px);font-weight:900}
+.top h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--ink2);margin-top:8px;max-width:60ch}
+.prize{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:14px 18px;border-radius:14px;background:var(--gold-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);min-width:280px}
+.prize .lbl{font-size:12px;letter-spacing:.1em;color:var(--warn);font-weight:700;grid-column:1/-1}
+.prize .amt{font-family:"Frank Ruhl Libre",serif;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.prize .what{font-size:14px;color:var(--ink2);line-height:1.35}
+
+/* steps */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+.rule{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.rule .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:18px;background:var(--accent);color:var(--accent-ink);flex:none}
+.rule .t{font-weight:500}
+.rule .h{font-size:12.5px;color:var(--ink3);display:block;margin-top:1px}
+.rule.auto .n{background:var(--ok)}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+
+/* wheel */
+.wheelbox{padding:22px 22px 26px;display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:18px}
+.stage{position:relative;width:min(100%,520px);aspect-ratio:1}
+canvas.wheel{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 10px var(--surface2),0 0 0 11px var(--line),0 30px 60px rgba(14,43,58,.18)}
+.pointer{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:36px solid var(--gold);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));z-index:2}
+.pointer::after{content:"";position:absolute;left:-10px;top:-42px;width:20px;height:20px;border-radius:50%;background:var(--gold)}
+.hub{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:var(--surface);border:4px solid var(--gold);display:grid;place-items:center;font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:22px;color:var(--ink);z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.spin{appearance:none;border:0;border-radius:999px;padding:14px 38px;font-size:18px;font-weight:700;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .15s,box-shadow .15s}
+.spin:hover{transform:translateY(-1px)}
+.spin:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.spin:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pool{display:flex;gap:18px;color:var(--ink2);font-size:14px;flex-wrap:wrap;justify-content:center}
+.pool b{color:var(--ink);font-variant-numeric:tabular-nums}
+.modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--surface2);padding:5px;border-radius:999px;border:1px solid var(--line)}
+.modes label{padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--ink2);cursor:pointer}
+.modes input{position:absolute;opacity:0;pointer-events:none}
+.modes label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.modes label:has(input:focus-visible){outline:3px solid var(--gold)}
+
+/* list */
+.listbox{padding:0;overflow:hidden}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 12px;flex-wrap:wrap}
+.listhead h2{font-size:22px;font-weight:700}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;font-weight:500;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);font-variant-numeric:tabular-nums}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.search{margin:0 20px 10px;display:flex;gap:8px}
+.search input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit}
+.search input::placeholder{color:var(--ink3)}
+.tablewrap{overflow-x:auto;max-height:640px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{position:sticky;top:0;background:var(--surface2);z-index:1;text-align:right;font-size:12px;letter-spacing:.06em;color:var(--ink3);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.c,td.c{text-align:center}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.out td{opacity:.42}
+tr.winner td{background:var(--gold-soft)}
+.user{display:flex;flex-direction:column;gap:1px;min-width:0}
+.user a{font-weight:700;color:var(--ink);text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:right}
+.user a:hover{color:var(--accent)}
+.user .cmt{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.mark{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:700}
+.mark.ok{background:var(--ok-soft);color:var(--ok)}
+.mark.no{background:var(--bad-soft);color:var(--bad)}
+.mark.q{background:var(--surface2);color:var(--ink3);border:1px dashed var(--line)}
+input[type=checkbox].v{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
+.st{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.st.in{background:var(--ok-soft);color:var(--ok)}
+.st.pend{background:var(--warn-soft);color:var(--warn)}
+.st.out{background:var(--bad-soft);color:var(--bad)}
+.st.won{background:var(--gold-soft);color:var(--warn)}
+.note{padding:12px 20px 16px;font-size:13px;color:var(--ink3);border-top:1px solid var(--line);line-height:1.5}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+
+/* winners */
+.winners{margin-top:26px;padding:20px 22px}
+.winners h2{font-size:22px;margin-bottom:10px}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.wcard .cup{font-size:24px}
+.wcard a{font-weight:700;color:var(--ink);text-decoration:none;direction:ltr;unicode-bidi:isolate}
+.wcard small{display:block;color:var(--ink2);font-size:12px}
+.empty{color:var(--ink3);font-size:14px}
+.sync{margin:14px 0 0;font-size:13px;color:var(--ink3);display:flex;align-items:center;gap:8px}
+.sync::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.sync.ok::before{background:var(--ok)}
+table.log td{padding:7px 14px;font-size:14px}
+table.log td.n{color:var(--ink3);font-variant-numeric:tabular-nums;text-align:center;width:40px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,20,28,.62);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--surface);color:var(--ink);border-radius:22px;width:min(520px,100%);padding:28px 28px 24px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;animation:pop .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .eyebrow{color:var(--warn)}
+.modal h2{font-size:clamp(30px,5vw,42px);font-weight:900;direction:ltr;text-align:right;unicode-bidi:isolate;word-break:break-all}
+.modal .cmt{margin:8px 0 18px;color:var(--ink2);font-size:15px;padding:10px 14px;border-right:3px solid var(--gold);background:var(--surface2);border-radius:8px}
+.checks{display:grid;gap:8px;margin-bottom:20px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line)}
+.check .mark{flex:none}
+.check .t{flex:1}
+.check .t small{display:block;color:var(--ink3);font-size:12px}
+.check label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.closex{position:absolute;top:12px;left:12px;background:transparent;border:0;font-size:22px;color:var(--ink3);width:36px;height:36px;border-radius:50%}
+.closex:hover{background:var(--surface2);color:var(--ink)}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .wheelbox{position:static}
+  .rules{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .modal{animation:none}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">simanei.derech.watsu · הגרלה מתוך הפוסט מ־17 בנובמבר</div>
+      <h1>גלגל ההגרלה של <em>סימני דרך</em></h1>
+      <p class="sub">כל מי שהגיב על הרילס נכנס לרשימה. הגלגל מגריל רק בין מי שעומדים בתנאים שתבחרו, ולכל זוכה יש כרטיס אימות לפני ההכרזה בסטורי.</p>
+    </div>
+    <div class="prize">
+      <span class="lbl">הפרס</span>
+      <span class="amt">₪900</span>
+      <span class="what">טיפול וואטסו זוגי לשני אנשים<br>50 דקות · מושב יציץ ליד רחובות</span>
+    </div>
+  </header>
+
+  <section class="rules" aria-label="תנאי ההשתתפות">
+    <div class="rule"><span class="n">1</span><div><span class="t">עוקבים אחרי simanei.derech.watsu</span><span class="h">אימות ידני: בודקים ברשימת העוקבים ומסמנים ✓ בטבלה</span></div></div>
+    <div class="rule"><span class="n">2</span><div><span class="t">משתפים את הרילס</span><span class="h">אימות ידני: שיתוף לסטורי או בהודעה, מסמנים ✓ בטבלה</span></div></div>
+    <div class="rule auto"><span class="n">3</span><div><span class="t">כותבים בתגובה "אני רוצה"</span><span class="h">נבדק אוטומטית מתוך התגובות בפוסט</span></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel wheelbox" aria-label="גלגל ההגרלה">
+      <div class="modes" role="radiogroup" aria-label="מי נכנס לגלגל">
+        <label><input type="radio" name="mode" value="comment" checked>כתבו "אני רוצה"</label>
+        <label><input type="radio" name="mode" value="verified">אומתו ב־3 השלבים</label>
+        <label><input type="radio" name="mode" value="all">כל מי שהגיב</label>
+      </div>
+      <div class="stage">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas class="wheel" id="wheel" aria-label="גלגל עם שמות המשתתפים"></canvas>
+        <div class="hub" aria-hidden="true">💙</div>
+      </div>
+      <button class="spin" id="spinBtn">סובבו את הגלגל</button>
+      <div class="pool"><span>בגלגל כרגע: <b id="poolCount">0</b> משתתפים</span><span>הוגרלו: <b id="wonCount">0</b></span></div>
+    </section>
+
+    <section class="panel listbox" aria-label="רשימת המשתתפים">
+      <div class="listhead">
+        <h2>המשתתפים</h2>
+        <div class="counts">
+          <span class="chip" id="cAll">0 הגיבו</span>
+          <span class="chip ok" id="cComment">0 כתבו "אני רוצה"</span>
+          <span class="chip warn" id="cVerified">0 אומתו במלואם</span>
+        </div>
+      </div>
+      <div class="search"><input id="q" type="search" placeholder="חיפוש לפי שם משתמש…" aria-label="חיפוש משתתף"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>משתמש ותגובה</th>
+            <th class="c" title="עוקבים">1 · עוקב/ת</th>
+            <th class="c" title="שיתפו">2 · שיתוף</th>
+            <th class="c" title="כתבו אני רוצה">3 · תגובה</th>
+            <th>מצב</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        סימוני העוקבים, השיתופים והזוכים משותפים לכל מי שפותח את הקישור (מי שיש לו הרשאת עריכה יכול לסמן). כדי לבדוק עוקב: פותחים את רשימת העוקבים של simanei.derech.watsu באינסטגרם ומחפשים את שם המשתמש. שיתופים לסטורי אפשר לראות רק אם המשתתף תייג את החשבון, או דרך "שיתופים" בנתוני הרילס.
+        <br>בנוסף יש 11 תגובות שהגיעו מפייסבוק ואינסטגרם לא מציג אותן בעמוד הפוסט. אפשר להוסיף אותן ידנית למטה.
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <input id="addName" type="text" placeholder="הוספת משתתף ידנית (שם משתמש)" aria-label="שם משתמש להוספה" style="flex:1;min-width:200px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;direction:ltr">
+          <button class="btn" id="addBtn">הוספה</button>
+          <button class="btn ghost danger" id="resetBtn" title="איפוס כל הסימונים והזוכים">איפוס</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sync" id="sync">טוען נתונים משותפים…</div>
+
+  <section class="panel winners" aria-label="זוכים">
+    <h2>הזוכים שאושרו</h2>
+    <div class="wlist" id="wlist"><span class="empty">עדיין לא הוגרל אף אחד. סובבו את הגלגל.</span></div>
+  </section>
+
+  <section class="panel winners" aria-label="יומן התגובות">
+    <h2>כל 30 התגובות, אחת-אחת</h2>
+    <p class="empty" style="margin:0 0 12px">לפי הסדר באינסטגרם. 3 אנשים הגיבו פעמיים (talya_ohana_, rivennoa, nurit_getz_zanani), לכן בגלגל יש 27 אנשים שונים ועוד nicole_benaim_oaks_and_roots שענתה לתיוג. 11 תגובות נוספות הגיעו מפייסבוק ואינסטגרם לא מציג אותן.</p>
+    <div class="tablewrap" style="max-height:none"><table class="log"><thead><tr><th class="c">#</th><th>משתמש</th><th>התגובה</th><th class="c">"אני רוצה"</th></tr></thead><tbody id="log"></tbody></table></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="wName">
+  <div class="modal">
+    <button class="closex" id="closeBtn" aria-label="סגירה">×</button>
+    <div class="eyebrow">הגלגל עצר על</div>
+    <h2 id="wName">@</h2>
+    <div class="cmt" id="wCmt"></div>
+    <div class="checks" id="wChecks"></div>
+    <div class="actions">
+      <button class="btn primary" id="confirmBtn">✓ לאשר כזוכה</button>
+      <a class="btn" id="profileBtn" target="_blank" rel="noopener">לפתוח פרופיל באינסטגרם</a>
+      <button class="btn ghost" id="redrawBtn">להסיר מהגלגל ולהגריל שוב</button>
+    </div>
+  </div>
+</div>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<script>
+// ---- data: all 30 top-level comments on the post, in Instagram's order (checked one by one) ----
+const COMMENTS = [
+  ["ariellebar","אני רוצה 😍😍😍😍"],
+  ["sol.iftach.midwife","אני רוצה 😍 אף פעם לא חוויתי את הזוגי 🙌"],
+  ["orahirsh","אני רוצה 👏👏👏"],
+  ["lia_saar","אני רוצה 🔥"],
+  ["levlinor12","אני רוצה"],
+  ["tamirhoch","אני רוצה"],
+  ["talya_ohana_","❤️"],
+  ["orit_buki","אני רוצה 🤘🏻"],
+  ["shiran_s1405","אני רוצה"],
+  ["talya_ohana_","אני רוצה"],
+  ["davidhayat10","אני רוצה להפתיע את אשתי היקרה לכבוד 50 שנה של אהבה"],
+  ["doron_1807","אני רוצה"],
+  ["levied335","אני רוצה"],
+  ["nurit_getz_zanani","@yifat_dula"],
+  ["rivennoa","בטוחה שגם את רוצה @nicole_benaim_oaks_and_roots 😍"],
+  ["___linaoo___","אני רוצה"],
+  ["lini_co_hersh","אני רוצה"],
+  ["_linlevi_","אני רוצה"],
+  ["omadawnx","אני רוצה"],
+  ["yoni821","אני רוצה"],
+  ["itayreznik1983","אני רוצה !!!!!!!!!!!!!!!"],
+  ["rivennoa","אני רוצה!"],
+  ["orh_067","@_linlevi_ 😍😍😍"],
+  ["orbarko1","@lini_co_hersh"],
+  ["pretty_little_lady_g","אני רוצה ❤️❤️😍🙏🏼"],
+  ["chen_grapel","אני רוצה 🥰"],
+  ["nurit_getz_zanani","אני רוצה"],
+  ["noa.opp","אני רוצה 😍😍"],
+  ["lior_boxerman_","אני רוצה😍😍😍"],
+  ["amit.regev.bm","ברור שאני רוצה!"]
+];
+// replies under comments (not counted as the 30)
+const REPLIES = [
+  ["simanei.derech.watsu","עניתי לך בפרטי","sol.iftach.midwife"],
+  ["nicole_benaim_oaks_and_roots","@rivennoa וואי חד משמעיתתתתתת","rivennoa"]
+];
+// one entry per person: all their comments joined, "אני רוצה" counts if it appears in any of them
+const RAW = (()=>{const m=new Map();
+  COMMENTS.forEach(([u,c],i)=>{if(!m.has(u))m.set(u,{u,cs:[],idx:[]});m.get(u).cs.push(c);m.get(u).idx.push(i+1);});
+  m.set("nicole_benaim_oaks_and_roots",{u:"nicole_benaim_oaks_and_roots",cs:["@rivennoa וואי חד משמעיתתתתתת (תשובה לתיוג)"],idx:[]});
+  return [...m.values()].map(p=>[p.u,p.cs.join("  ·  "),p.idx]);})();
+const KEY='simanei-raffle-v1';
+let state={checks:{},winners:[],removed:[],extra:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')state={...state,...s};}catch(e){}
+let dbDoc=null, canWrite=true, writing=Promise.resolve();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  if(dbDoc&&canWrite){const snap=JSON.parse(JSON.stringify(state));writing=writing.then(()=>dbDoc.set(snap)).catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;setSync('קריאה בלבד: אין לך הרשאת עריכה, הסימונים נשמרים רק אצלך');}});}
+}
+function setSync(t,ok){const el=document.getElementById('sync');if(!el)return;el.textContent=t;el.className='sync'+(ok?' ok':'');}
+(async()=>{
+  try{
+    if(!window.claude||!claude.use){setSync('מצב מקומי: הסימונים והזוכים נשמרים בדפדפן הזה');return;}
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db){setSync('מצב מקומי: הסימונים נשמרים בדפדפן הזה בלבד');return;}
+    dbDoc=db.doc('raffle/state');
+    const w=user?await user.can('data.write'):null; if(w===false){canWrite=false;}
+    let loaded=false; const timer=setTimeout(()=>{if(!loaded)setSync('עדיין מתחבר לנתונים המשותפים…');},10000);
+    dbDoc.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);}
+      if(snap.exists){const d=snap.data();state={checks:d.checks||{},winners:d.winners||[],removed:d.removed||[],extra:d.extra||[]};try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}renderAll();}
+      else if(!loaded&&!snap.metadata.fromCache&&(state.winners.length||Object.keys(state.checks).length||state.extra.length)&&canWrite){save();}
+      setSync(canWrite?'מסונכרן: כל מי שפותח את הקישור רואה את אותם סימונים וזוכים':'צפייה בלבד: הסימונים נשמרים רק אצלך',true);
+    },e=>{clearTimeout(timer);setSync('הנתונים המשותפים לא זמינים כרגע, עובדים מקומית');});
+  }catch(e){}
+})();
+function people(){
+  const base=RAW.map(([u,c,idx])=>({u,c,idx,comment:/אני רוצה/.test(c)}));
+  const extra=(state.extra||[]).map(u=>({u,c:"נוסף/ה ידנית (תגובה מפייסבוק)",comment:true,manual:true}));
+  return base.concat(extra).map(p=>{
+    const ch=state.checks[p.u]||{};
+    p.follow=!!ch.follow; p.share=!!ch.share;
+    p.won=state.winners.includes(p.u); p.removed=state.removed.includes(p.u);
+    p.verified=p.comment&&p.follow&&p.share;
+    return p;
+  });
+}
+function mode(){return document.querySelector('input[name=mode]:checked').value;}
+function eligible(p){
+  if(p.won||p.removed)return false;
+  const m=mode();
+  if(m==='all')return true;
+  if(m==='comment')return p.comment;
+  return p.verified;
+}
+function pool(){return people().filter(eligible);}
+
+// ---- wheel ----
+const cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
+let rot=0, spinning=false;
+const COLS=['--w1','--w2','--w3','--w4','--w5','--w6'];
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function drawWheel(){
+  const list=pool();
+  const dpr=window.devicePixelRatio||1, size=cv.clientWidth||520;
+  cv.width=size*dpr; cv.height=size*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const R=size/2, cx=R, cy=R;
+  ctx.clearRect(0,0,size,size);
+  if(!list.length){
+    ctx.fillStyle=cssv('--surface2');ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=cssv('--ink3');ctx.font='500 16px Heebo';ctx.textAlign='center';ctx.fillText('אין משתתפים שעומדים בתנאי הסינון',cx,cy-60);
+    return;
+  }
+  const n=list.length, seg=Math.PI*2/n;
+  const cols=COLS.map(cssv);
+  for(let i=0;i<n;i++){
+    const a0=rot+i*seg, a1=a0+seg;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();
+    let col=cols[i%cols.length]; if(n%cols.length===1&&i===n-1)col=cols[1];
+    ctx.fillStyle=col;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.stroke();
+    // label
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+seg/2);
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    const fs=n>30?10:n>22?11.5:n>14?13:15;
+    ctx.font=`600 ${fs}px Heebo`;ctx.fillStyle='#fff';ctx.direction='ltr';
+    let name='@'+list[i].u; const maxW=R-70;
+    while(ctx.measureText(name).width>maxW&&name.length>4)name=name.slice(0,-2)+'…';
+    ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=3;
+    ctx.fillText(name,R-18,0);
+    ctx.restore();
+  }
+  // ring
+  ctx.beginPath();ctx.arc(cx,cy,R-1,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.stroke();
+}
+function indexAtPointer(n){
+  const seg=Math.PI*2/n;
+  let a=(3*Math.PI/2-rot)%(Math.PI*2); if(a<0)a+=Math.PI*2;
+  return Math.floor(a/seg);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spin(){
+  const list=pool(); if(!list.length||spinning)return;
+  spinning=true; document.getElementById('spinBtn').disabled=true;
+  const n=list.length, seg=Math.PI*2/n;
+  const target=Math.floor(Math.random()*n);
+  // choose final rot so that segment `target` sits under pointer, with jitter inside the segment
+  const jitter=(Math.random()*0.8+0.1)*seg;
+  const finalMod=(3*Math.PI/2-(target*seg+jitter));
+  const turns=reduce?1:6+Math.floor(Math.random()*3);
+  const start=rot;
+  let end=finalMod; while(end<start+turns*Math.PI*2)end+=Math.PI*2;
+  const dur=reduce?600:5200+Math.random()*1200, t0=performance.now();
+  function ease(t){return 1-Math.pow(1-t,4);}
+  function frame(now){
+    const t=Math.min(1,(now-t0)/dur);
+    rot=start+(end-start)*ease(t);
+    drawWheel();
+    if(t<1)requestAnimationFrame(frame);
+    else{rot=end%(Math.PI*2);drawWheel();spinning=false;document.getElementById('spinBtn').disabled=false;showWinner(list[indexAtPointer(n)]);}
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- winner modal ----
+let current=null;
+function showWinner(p){
+  current=p;
+  document.getElementById('wName').textContent='@'+p.u;
+  document.getElementById('wCmt').textContent='"'+p.c+'"';
+  document.getElementById('profileBtn').href='https://www.instagram.com/'+p.u+'/';
+  renderChecks();
+  document.getElementById('overlay').classList.add('show');
+  confetti();
+}
+function renderChecks(){
+  const p=people().find(x=>x.u===current.u);
+  const m=(ok,q)=>`<span class="mark ${ok?'ok':q?'q':'no'}">${ok?'✓':q?'?':'✕'}</span>`;
+  document.getElementById('wChecks').innerHTML=`
+    <div class="check">${m(p.follow,!p.follow)}<div class="t">עוקב/ת אחרי החשבון<small>${p.follow?'סומן כמאומת':'עדיין לא אומת. בדקו ברשימת העוקבים'}</small></div>
+      <label><input type="checkbox" class="v" data-k="follow" ${p.follow?'checked':''}> אומת</label></div>
+    <div class="check">${m(p.share,!p.share)}<div class="t">שיתף/ה את הרילס<small>${p.share?'סומן כמאומת':'עדיין לא אומת. בדקו בסטורי או בתיוגים'}</small></div>
+      <label><input type="checkbox" class="v" data-k="share" ${p.share?'checked':''}> אומת</label></div>
+    <div class="check">${m(p.comment,false)}<div class="t">כתב/ה "אני רוצה" בתגובה<small>${p.comment?'נמצא בתגובות הפוסט':'התגובה לא כוללת "אני רוצה"'}</small></div></div>`;
+  document.querySelectorAll('#wChecks input.v').forEach(i=>i.addEventListener('change',()=>{setCheck(current.u,i.dataset.k,i.checked);renderChecks();}));
+}
+function setCheck(u,k,v){state.checks[u]=state.checks[u]||{};state.checks[u][k]=v;save();renderAll();}
+function closeModal(){document.getElementById('overlay').classList.remove('show');}
+document.getElementById('closeBtn').onclick=closeModal;
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal();});
+document.getElementById('confirmBtn').onclick=()=>{if(!state.winners.includes(current.u))state.winners.push(current.u);save();closeModal();renderAll();};
+document.getElementById('redrawBtn').onclick=()=>{if(!state.removed.includes(current.u))state.removed.push(current.u);save();closeModal();renderAll();setTimeout(spin,250);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ---- list ----
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderList(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const list=people().filter(p=>!q||p.u.toLowerCase().includes(q));
+  const tb=document.getElementById('rows');
+  tb.innerHTML=list.map(p=>{
+    const st=p.won?'<span class="st won">🏆 זכה/תה</span>':p.removed?'<span class="st out">הוסר/ה מהגלגל</span>':!p.comment?'<span class="st out">בלי "אני רוצה"</span>':p.verified?'<span class="st in">אומת/ה במלואו</span>':'<span class="st pend">ממתין/ה לאימות</span>';
+    return `<tr class="${p.won?'winner':''} ${p.removed||!eligible(p)&&!p.won?'out':''}" data-u="${esc(p.u)}">
+      <td><div class="user"><a href="https://www.instagram.com/${esc(p.u)}/" target="_blank" rel="noopener">@${esc(p.u)}</a><span class="cmt" title="${esc(p.c)}">${p.idx&&p.idx.length?"#"+p.idx.join(", #")+" · ":""}${esc(p.c)}</span></div></td>
+      <td class="c"><input type="checkbox" class="v" data-k="follow" ${p.follow?'checked':''} aria-label="עוקב/ת: ${esc(p.u)}"></td>
+      <td class="c"><input type="checkbox" class="v" data-k="share" ${p.share?'checked':''} aria-label="שיתוף: ${esc(p.u)}"></td>
+      <td class="c"><span class="mark ${p.comment?'ok':'no'}">${p.comment?'✓':'✕'}</span></td>
+      <td>${st}${p.removed?` <button class="btn ghost" style="padding:3px 8px;font-size:12px" data-restore="${esc(p.u)}">החזרה</button>`:''}</td></tr>`;
+  }).join('');
+  tb.querySelectorAll('input.v').forEach(i=>i.addEventListener('change',()=>setCheck(i.closest('tr').dataset.u,i.dataset.k,i.checked)));
+  tb.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{state.removed=state.removed.filter(u=>u!==b.dataset.restore);save();renderAll();});
+}
+function renderCounts(){
+  const ps=people();
+  document.getElementById('cAll').textContent=ps.length+' הגיבו';
+  document.getElementById('cComment').textContent=ps.filter(p=>p.comment).length+' כתבו "אני רוצה"';
+  document.getElementById('cVerified').textContent=ps.filter(p=>p.verified).length+' אומתו במלואם';
+  document.getElementById('poolCount').textContent=pool().length;
+  document.getElementById('wonCount').textContent=state.winners.length;
+}
+function renderWinners(){
+  const el=document.getElementById('wlist');
+  if(!state.winners.length){el.innerHTML='<span class="empty">עדיין לא הוגרל אף אחד. סובבו את הגלגל.</span>';return;}
+  el.innerHTML=state.winners.map((u,i)=>{
+    const p=people().find(x=>x.u===u)||{u,c:''};
+    return `<div class="wcard"><span class="cup">🏆</span><div><a href="https://www.instagram.com/${esc(u)}/" target="_blank" rel="noopener">@${esc(u)}</a><small>זוכה ${i+1} · ${p.verified?'אומת/ה ב־3 השלבים':'יש להשלים אימות'}</small></div>
+      <button class="btn ghost" style="margin-right:auto;padding:3px 8px;font-size:12px" data-unwin="${esc(u)}" title="ביטול הזכייה">ביטול</button></div>`;
+  }).join('');
+  el.querySelectorAll('[data-unwin]').forEach(b=>b.onclick=()=>{state.winners=state.winners.filter(u=>u!==b.dataset.unwin);save();renderAll();});
+}
+function renderLog(){
+  const tb=document.getElementById('log'); if(!tb||tb.children.length)return;
+  tb.innerHTML=COMMENTS.map(([u,c],i)=>`<tr><td class="n">${i+1}</td><td><a href="https://www.instagram.com/${esc(u)}/" target="_blank" rel="noopener" style="font-weight:600;color:var(--ink);text-decoration:none;direction:ltr;unicode-bidi:isolate">@${esc(u)}</a></td><td>${esc(c)}</td><td class="c"><span class="mark ${/אני רוצה/.test(c)?'ok':'no'}">${/אני רוצה/.test(c)?'✓':'✕'}</span></td></tr>`).join('');
+}
+function renderAll(){renderList();renderCounts();renderWinners();renderLog();drawWheel();}
+
+document.getElementById('spinBtn').onclick=spin;
+document.getElementById('q').addEventListener('input',renderList);
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',renderAll));
+document.getElementById('addBtn').onclick=()=>{
+  const v=document.getElementById('addName').value.trim().replace(/^@/,'');
+  if(!v)return; if(!people().some(p=>p.u.toLowerCase()===v.toLowerCase())){state.extra=(state.extra||[]).concat(v);save();}
+  document.getElementById('addName').value='';renderAll();
+};
+document.getElementById('addName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addBtn').click();});
+let resetArmed=false;document.getElementById('resetBtn').onclick=()=>{const b=document.getElementById('resetBtn');if(!resetArmed){resetArmed=true;b.textContent='בטוח? לחיצה נוספת תאפס הכל';setTimeout(()=>{resetArmed=false;b.textContent='איפוס';},4000);return;}resetArmed=false;b.textContent='איפוס';state={checks:{},winners:[],removed:[],extra:[]};save();renderAll();};
+window.addEventListener('resize',drawWheel);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawWheel);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWheel);
+renderAll();
+
+// ---- confetti ----
+function confetti(){
+  if(reduce)return;
+  const c=document.getElementById('confetti'),x=c.getContext('2d');
+  c.width=innerWidth;c.height=innerHeight;
+  const cols=[cssv('--gold'),cssv('--accent'),cssv('--accent2'),'#ffffff',cssv('--w3')];
+  const ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*0.5,r:4+Math.random()*6,vy:2+Math.random()*3,vx:(Math.random()-.5)*2,a:Math.random()*Math.PI,va:(Math.random()-.5)*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(now){
+    x.clearRect(0,0,c.width,c.height);
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();}
+    if(now-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+</script>
+
+</body>
+</html>
